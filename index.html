@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📱 GothbreachHelper - Phone Intelligence</title>
+    <style>
+        :root {
+            --primary: #ff3366;
+            --secondary: #00ccff;
+            --accent: #00ff88;
+            --dark: #0a0a12;
+            --darker: #050508;
+            --card: #12121a;
+            --text: #e0e0ff;
+            --text-dim: #8888aa;
+            --border: #222233;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+            color: var(--text);
+            font-family: 'Segoe UI', 'Roboto Mono', monospace;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 30px 20px;
+            background: var(--card);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+        }
+        
+        .title {
+            font-size: 2.8rem;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+        
+        .subtitle {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+        
+        /* Main Content */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Panels */
+        .panel {
+            background: var(--card);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid var(--border);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+        
+        .panel:hover {
+            transform: translateY(-5px);
+        }
+        
+        .panel-title {
+            color: var(--secondary);
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .panel-title i {
+            font-size: 1.6rem;
+        }
+        
+        /* Input Section */
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .phone-input {
+            flex: 1;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .phone-input:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(0, 204, 255, 0.1);
+        }
+        
+        .search-btn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, var(--primary), #ff0066);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        
+        .search-btn:hover {
+            background: linear-gradient(135deg, #ff0066, var(--primary));
+            transform: scale(1.05);
+        }
+        
+        .search-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* Mode Selector */
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .mode-btn {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-dim);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .mode-btn.active {
+            background: rgba(0, 204, 255, 0.1);
+            border-color: var(--secondary);
+            color: var(--secondary);
+        }
+        
+        /* Results */
+        .results {
+            display: none;
+        }
+        
+        .results.active {
+            display: block;
+        }
+        
+        /* Display Options */
+        .display-options {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .display-btn {
+            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-dim);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .display-btn.active {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        
+        /* Data Display */
+        .data-display {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        /* Compact View */
+        .compact-view {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+        
+        .data-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary);
+        }
+        
+        .data-label {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            display: block;
+        }
+        
+        .data-value {
+            color: var(--text);
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        
+        .data-link {
+            color: var(--accent);
+            text-decoration: none;
+            word-break: break-all;
+        }
+        
+        .data-link:hover {
+            text-decoration: underline;
+        }
+        
+        /* JSON View */
+        .json-view {
+            font-family: 'Consolas', monospace;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            background: #000;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+        
+        .json-key {
+            color: #ff6b6b;
+        }
+        
+        .json-string {
+            color: #4ecdc4;
+        }
+        
+        .json-number {
+            color: #ffd166;
+        }
+        
+        /* Social Links */
+        .social-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+            margin-top: 25px;
+        }
+        
+        .social-item {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+        
+        .social-item:hover {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: var(--secondary);
+            transform: translateY(-2px);
+        }
+        
+        .social-link {
+            color: var(--text);
+            text-decoration: none;
+            display: block;
+            font-size: 0.9rem;
+        }
+        
+        .social-link:hover {
+            color: var(--accent);
+        }
+        
+        .social-platform {
+            color: var(--secondary);
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        /* Status */
+        .status {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .status.info {
+            background: rgba(0, 204, 255, 0.1);
+            border-left: 4px solid var(--secondary);
+            display: block;
+        }
+        
+        .status.success {
+            background: rgba(0, 255, 136, 0.1);
+            border-left: 4px solid var(--accent);
+        }
+        
+        .status.error {
+            background: rgba(255, 51, 102, 0.1);
+            border-left: 4px solid var(--primary);
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--secondary);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+        
+        /* Animations */
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+        
+        .loading {
+            animation: pulse 1.5s infinite;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2rem;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .search-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1 class="title">📱 GothbreachHelper</h1>
+            <p class="subtitle">Advanced Phone Number Intelligence System</p>
+            <div class="mode-selector">
+                <button class="mode-btn active" onclick="setMode('auto')">Автопоиск</button>
+                <button class="mode-btn" onclick="setMode('manual')">Ручной ввод</button>
+                <button class="mode-btn" onclick="setMode('social')">Соцсети</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-grid">
+            <!-- Left Panel - Input -->
+            <div class="panel">
+                <h2 class="panel-title">🔍 Поиск по номеру</h2>
+                
+                <div class="input-section">
+                    <input type="text" 
+                           class="phone-input" 
+                           id="phoneInput" 
+                           placeholder="+79001234567"
+                           value="+7">
+                    
+                    <button class="search-btn" id="searchBtn" onclick="searchNumber()">
+                        Найти информацию
+                    </button>
+                    
+                    <div class="status info" id="status">
+                        Введите номер телефона для получения полной информации
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Display Mode -->
+            <div class="panel">
+                <h2 class="panel-title">⚙️ Настройки отображения</h2>
+                
+                <div class="display-options">
+                    <button class="display-btn active" onclick="setDisplay('compact')">Компактный вид</button>
+                    <button class="display-btn" onclick="setDisplay('json')">JSON формат</button>
+                </div>
+                
+                <div class="status" id="apiStatus"></div>
+            </div>
+        </div>
+
+        <!-- Results Panel -->
+        <div class="panel results" id="resultsPanel">
+            <h2 class="panel-title">📊 Результаты поиска</h2>
+            
+            <!-- PhoneRadar Rating -->
+            <div id="phoneRadarInfo" style="margin-bottom: 25px; display: none;">
+                <h3 style="color: var(--accent); margin-bottom: 10px;">📈 Рейтинг PhoneRadar</h3>
+                <div id="ratingDisplay" class="data-item"></div>
+            </div>
+            
+            <!-- Data Display Area -->
+            <div id="displayArea" class="data-display">
+                <div id="compactView" class="compact-view"></div>
+                <div id="jsonView" class="json-view" style="display: none;"></div>
+            </div>
+            
+            <!-- Social Links -->
+            <div id="socialSection" style="display: none;">
+                <h3 style="color: var(--secondary); margin: 25px 0 15px 0;">🔗 Проверка в социальных сетях</h3>
+                <div id="socialLinks" class="social-grid"></div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>GothbreachHelper v3.0 | Phone Intelligence System</p>
+            <div class="stats">
+                <div class="stat-item">🔓 Unlocked Mode</div>
+                <div class="stat-item">📡 API Ready</div>
+                <div class="stat-item">⚡ Fast Processing</div>
+            </div>
+            <p style="margin-top: 20px; font-size: 0.8rem; opacity: 0.6;">
+                Информация получена из открытых источников. Данные представлены в ознакомительных целях.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Конфигурация
+        const CONFIG = {
+            api: 'https://htmlweb.ru/geo/api.php?json&telcod=',
+            phoneRadar: 'https://phoneradar.ru/phone/',
+            corsProxy: 'https://api.allorigins.win/get?url='
+        };
+
+        // Состояние приложения
+        const STATE = {
+            phone: '',
+            data: null,
+            displayMode: 'compact',
+            currentMode: 'auto'
+        };
+
+        // Инициализация
+        function init() {
+            console.log('[💤] GothbreachHelper v3.0 initialized');
+            console.log('[💤] Ready for operations');
+            
+            // Настройка обработчиков
+            document.getElementById('phoneInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') searchNumber();
+            });
+            
+            updateStatus('Готов к работе. Введите номер телефона.', 'info');
+        }
+
+        // Установка режима отображения
+        function setDisplay(mode) {
+            STATE.displayMode = mode;
+            
+            // Обновление кнопок
+            document.querySelectorAll('.display-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Обновление отображения
+            updateDisplay();
+        }
+
+        // Установка режима работы
+        function setMode(mode) {
+            STATE.currentMode = mode;
+            
+            // Обновление кнопок
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Показ/скрытие панелей
+            updateModeUI();
+        }
+
+        // Обновление UI для режима
+        function updateModeUI() {
+            const panel = document.getElementById('resultsPanel');
+            
+            if (STATE.currentMode === 'social') {
+                panel.style.display = 'none';
+                generateSocialLinks();
+            } else {
+                panel.style.display = 'block';
+            }
+        }
+
+        // Основная функция поиска
+        async function searchNumber() {
+            const phone = document.getElementById('phoneInput').value.trim();
+            const btn = document.getElementById('searchBtn');
+            
+            if (!phone) {
+                updateStatus('Введите номер телефона', 'error');
+                return;
+            }
+            
+            STATE.phone = phone;
+            btn.disabled = true;
+            btn.innerHTML = '🔍 Поиск...';
+            
+            updateStatus('Поиск данных...', 'info');
+            clearResults();
+            
+            try {
+                let data;
+                
+                if (STATE.currentMode === 'auto') {
+                    data = await fetchPhoneData(phone);
+                } else if (STATE.currentMode === 'manual') {
+                    showManualInput();
+                    return;
+                }
+                
+                if (!data) {
+                    throw new Error('Данные не получены');
+                }
+                
+                STATE.data = data;
+                
+                // Обновление интерфейса
+                updateDisplay();
+                await fetchPhoneRadarRating(phone);
+                generateSocialLinks(phone);
+                
+                updateStatus('Данные успешно получены', 'success');
+                
+            } catch (error) {
+                console.error('Search error:', error);
+                updateStatus(`Ошибка: ${error.message}`, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Найти информацию';
+            }
+        }
+
+        // Получение данных с API
+        async function fetchPhoneData(phone) {
+            const cleanPhone = phone.replace('+', '');
+            const url = `${CONFIG.api}${cleanPhone}`;
+            const proxyUrl = `${CONFIG.corsProxy}${encodeURIComponent(url)}`;
+            
+            try {
+                const response = await fetch(proxyUrl);
+                const result = await response.json();
+                
+                if (result.contents) {
+                    return JSON.parse(result.contents);
+                }
+                
+                return result;
+                
+            } catch (error) {
+                // Fallback: попробуем напрямую
+                console.log('Trying direct fetch...');
+                try {
+                    const directResponse = await fetch(url);
+                    return await directResponse.json();
+                } catch (directError) {
+                    throw new Error('API недоступен. Используйте ручной ввод.');
+                }
+            }
+        }
+
+        // Получение рейтинга с PhoneRadar
+        async function fetchPhoneRadarRating(phone) {
+            const cleanPhone = phone.replace(/\D/g, '');
+            const url = `${CONFIG.phoneRadar}${cleanPhone}`;
+            
+            try {
+                const response = await fetch(`${CONFIG.corsProxy}${encodeURIComponent(url)}`);
+                const result = await response.json();
+                
+                if (result.contents) {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(result.contents, 'text/html');
+                    
+                    // Поиск блока с рейтингом
+                    const targetBlock = doc.querySelector(`a[href="/phone/${cleanPhone.slice(1)}"]`);
+                    
+                    if (targetBlock) {
+                        const cardBody = targetBlock.closest('.card-body');
+                        if (cardBody) {
+                            const comment = cardBody.querySelector('p')?.textContent?.trim() || 'Нет отзывов';
+                            const name = cardBody.querySelectorAll('p')[2]?.textContent || 'Неизвестно';
+                            
+                            const ratingDiv = document.getElementById('ratingDisplay');
+                            ratingDiv.innerHTML = `
+                                <div class="data-value">${comment}</div>
+                                <div style="color: var(--text-dim); font-size: 0.9rem; margin-top: 5px;">
+                                    📝 От: ${name}
+                                </div>
+                                <div style="margin-top: 10px;">
+                                    <a href="${url}" target="_blank" class="data-link">🔗 Открыть на PhoneRadar</a>
+                                </div>
+                            `;
+                            
+                            document.getElementById('phoneRadarInfo').style.display = 'block';
+                        }
+                    }
+                }
+            } catch (error) {
+                console.log('PhoneRadar недоступен');
+            }
+        }
+
+        // Обновление отображения
+        function updateDisplay() {
+            if (!STATE.data) return;
+            
+            const compactView = document.getElementById('compactView');
+            const jsonView = document.getElementById('jsonView');
+            
+            // Скрыть все view
+            compactView.style.display = 'none';
+            jsonView.style.display = 'none';
+            
+            // Показать выбранный view
+            if (STATE.displayMode === 'compact') {
+                compactView.style.display = 'grid';
+                renderCompactView();
+            } else {
+                jsonView.style.display = 'block';
+                renderJSONView();
+            }
+            
+            // Показать результаты
+            document.getElementById('resultsPanel').classList.add('active');
+            document.getElementById('socialSection').style.display = 'block';
+        }
+
+        // Рендер компактного вида
+        function renderCompactView() {
+            const data = STATE.data;
+            const container = document.getElementById('compactView');
+            let html = '';
+            
+            // Вспомогательная функция
+            const getVal = (obj, key, def = '—') => obj?.[key] || def;
+            
+            // Основные данные
+            const country = data.country || {};
+            const capital = data.capital || {};
+            const region = data.region || {};
+            const other = data['0'] || {};
+            
+            const sections = [
+                {
+                    title: '🌍 Страна',
+                    items: [
+                        { label: 'Название', value: getVal(country, 'name') },
+                        { label: 'Полное название', value: getVal(country, 'fullname') },
+                        { label: 'Код', value: getVal(country, 'id') },
+                        { label: 'Валюта', value: getVal(country, 'iso') },
+                        { label: 'Язык', value: getVal(country, 'lang') }
+                    ]
+                },
+                {
+                    title: '🏙️ Город',
+                    items: [
+                        { label: 'Название', value: getVal(other, 'name') },
+                        { label: 'Индекс', value: getVal(other, 'post') },
+                        { label: 'Оператор', value: getVal(other, 'oper') },
+                        { label: 'Тип', value: getVal(other, 'def') }
+                    ]
+                },
+                {
+                    title: '📍 Регион',
+                    items: [
+                        { label: 'Название', value: getVal(region, 'name') },
+                        { label: 'Округ', value: getVal(region, 'okrug') },
+                        { label: 'Коды авто', value: getVal(region, 'autocod') }
+                    ]
+                },
+                {
+                    title: '📡 Координаты',
+                    items: [
+                        { label: 'Широта', value: getVal(other, 'latitude') },
+                        { label: 'Долгота', value: getVal(other, 'longitude') },
+                        { label: 'Карта', value: other.latitude && other.longitude ? 
+                            `<a href="https://maps.google.com/?q=${other.latitude},${other.longitude}" target="_blank" class="data-link">Открыть в Google Maps</a>` : '—' },
+                        { label: 'Wiki', value: other.wiki ? 
+                            `<a href="${other.wiki}" target="_blank" class="data-link">Открыть</a>` : '—' }
+                    ]
+                },
+                {
+                    title: '📞 Контакты',
+                    items: [
+                        { label: 'Код страны', value: getVal(country, 'telcod') },
+                        { label: 'Код города', value: getVal(capital, 'telcod') },
+                        { label: 'Локация', value: getVal(data, 'location') }
+                    ]
+                },
+                {
+                    title: '📊 Лимиты',
+                    items: [
+                        { label: 'Осталось запросов', value: data.limit !== undefined ? data.limit : 'Неизвестно' }
+                    ]
+                }
+            ];
+            
+            // Генерация HTML
+            sections.forEach(section => {
+                html += `<div class="data-item" style="border-left-color: var(--primary);">`;
+                html += `<div style="color: var(--secondary); font-weight: 600; margin-bottom: 10px;">${section.title}</div>`;
+                
+                section.items.forEach(item => {
+                    html += `
+                        <div style="margin: 8px 0;">
+                            <span style="color: var(--text-dim); font-size: 0.9rem;">${item.label}: </span>
+                            <span style="color: var(--text);">${item.value}</span>
+                        </div>
+                    `;
+                });
+                
+                html += `</div>`;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        // Рендер JSON вида
+        function renderJSONView() {
+            const data = STATE.data;
+            const container = document.getElementById('jsonView');
+            
+            const jsonStr = JSON.stringify(data, null, 2);
+            const highlighted = syntaxHighlight(jsonStr);
+            
+            container.innerHTML = highlighted;
+        }
+
+        // Подсветка синтаксиса JSON
+        function syntaxHighlight(json) {
+            json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            
+            return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+-]?\d+)?)/g, 
+            function(match) {
+                let cls = 'json-number';
+                if (/^"/.test(match)) {
+                    if (/:$/.test(match)) {
+                        cls = 'json-key';
+                    } else {
+                        cls = 'json-string';
+                    }
+                } else if (/true|false/.test(match)) {
+                    cls = 'json-key';
+                } else if (/null/.test(match)) {
+                    cls = 'json-key';
+                }
+                return '<span class="' + cls + '">' + match + '</span>';
+            });
+        }
+
+        // Генерация ссылок на соцсети
+        function generateSocialLinks(phone = STATE.phone) {
+            if (!phone) return;
+            
+            const cleanPhone = phone.replace('+', '');
+            const phoneOnly = phone.replace(/\D/g, '');
+            
+            const socials = [
+                { name: 'WhatsApp', url: `https://api.whatsapp.com/send?phone=${phoneOnly}`, icon: '💬' },
+                { name: 'Telegram', url: `https://t.me/${phoneOnly}`, icon: '📱' },
+                { name: 'Viber', url: `viber://chat?number=${phoneOnly}`, icon: '📞' },
+                { name: 'Instagram', url: 'https://www.instagram.com/accounts/password/reset', icon: '📸' },
+                { name: 'Facebook', url: 'https://www.facebook.com/login/identify', icon: '👤' },
+                { name: 'ВКонтакте', url: 'https://vk.com/restore', icon: '👥' },
+                { name: 'Google', url: `https://www.google.com/search?q=${cleanPhone}`, icon: '🔍' },
+                { name: 'Yandex', url: `https://yandex.ru/search/?text=${cleanPhone}`, icon: '🌐' },
+                { name: 'Skype', url: `skype:${phoneOnly}?call`, icon: '🎮' },
+                { name: 'Truecaller', url: `https://www.truecaller.com/search/ru/${phoneOnly}`, icon: '📇' },
+                { name: 'SMS', url: `sms:${phoneOnly}`, icon: '✉️' },
+                { name: 'Позвонить', url: `tel:${phoneOnly}`, icon: '📲' }
+            ];
+            
+            const container = document.getElementById('socialLinks');
+            let html = '';
+            
+            socials.forEach(social => {
+                html += `
+                    <div class="social-item">
+                        <div class="social-platform">${social.icon} ${social.name}</div>
+                        <a href="${social.url}" target="_blank" class="social-link">
+                            ${social.url.length > 40 ? social.url.substring(0, 40) + '...' : social.url}
+                        </a>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        // Ручной ввод данных
+        function showManualInput() {
+            const defaultData = {
+                "country": {
+                    "id": "RU",
+                    "name": "Россия",
+                    "fullname": "Российская Федерация",
+                    "eng": "Russia",
+                    "iso": "RUB",
+                    "location": "Восточная Европа",
+                    "telcod": "7",
+                    "lang": "русский",
+                    "langcod": "RU"
+                },
+                "capital": {
+                    "id": "524901",
+                    "name": "Москва",
+                    "telcod": "495"
+                },
+                "region": {
+                    "autocod": "77, 97, 99, 177, 197, 199, 777",
+                    "name": "Москва",
+                    "okrug": "Центральный"
+                },
+                "0": {
+                    "name": "Москва",
+                    "oper": "МТС",
+                    "oper_brand": "МТС",
+                    "def": "сотовый",
+                    "post": "101000",
+                    "latitude": "55.75222",
+                    "longitude": "37.61556",
+                    "wiki": "https://ru.wikipedia.org/wiki/Москва"
+                },
+                "limit": 95,
+                "location": "г Москва, Центральный федеральный округ"
+            };
+            
+            const jsonStr = JSON.stringify(defaultData, null, 2);
+            
+            // Создаем модальное окно для ручного ввода
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.9);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 1000;
+            `;
+            
+            modal.innerHTML = `
+                <div style="background: var(--card); padding: 30px; border-radius: 15px; max-width: 800px; width: 90%; max-height: 90vh; overflow-y: auto;">
+                    <h2 style="color: var(--secondary); margin-bottom: 20px;">📝 Ручной ввод данных</h2>
+                    <p style="color: var(--text-dim); margin-bottom: 20px;">Вставьте JSON данные полученные из API:</p>
+                    
+                    <textarea id="manualJsonInput" 
+                        style="width: 100%; height: 300px; background: #000; color: #fff; border: 2px solid var(--border); 
+                               padding: 15px; font-family: 'Consolas', monospace; border-radius: 8px; margin-bottom: 20px;"
+                        placeholder="Вставьте JSON данные...">${jsonStr}</textarea>
+                    
+                    <div style="display: flex; gap: 10px;">
+                        <button onclick="processManualData()" style="padding: 12px 30px; background: var(--primary); color: white; border: none; border-radius: 8px; cursor: pointer;">
+                            Загрузить данные
+                        </button>
+                        <button onclick="this.closest('div').remove()" style="padding: 12px 30px; background: transparent; color: var(--text-dim); border: 2px solid var(--border); border-radius: 8px; cursor: pointer;">
+                            Отмена
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        // Обработка ручного ввода
+        function processManualData() {
+            const input = document.getElementById('manualJsonInput');
+            
+            try {
+                const data = JSON.parse(input.value);
+                STATE.data = data;
+                STATE.currentMode = 'auto';
+                
+                // Обновление UI
+                updateModeUI();
+                updateDisplay();
+                generateSocialLinks();
+                
+                // Закрыть модальное окно
+                input.closest('div').closest('div').remove();
+                
+                updateStatus('Данные загружены вручную', 'success');
+                
+            } catch (error) {
+                alert('Ошибка в JSON: ' + error.message);
+            }
+        }
+
+        // Очистка результатов
+        function clearResults() {
+            document.getElementById('compactView').innerHTML = '';
+            document.getElementById('jsonView').innerHTML = '';
+            document.getElementById('socialLinks').innerHTML = '';
+            document.getElementById('phoneRadarInfo').style.display = 'none';
+        }
+
+        // Обновление статуса
+        function updateStatus(message, type = 'info') {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+        }
+
+        // Запуск при загрузке
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
